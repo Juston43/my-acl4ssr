@@ -35,7 +35,7 @@ jobs:
           )
 
           # 插入自己的过滤规则
-          data = data.rstrip() + "\nexclude_remarks=(?i)(剩余)\|(套餐)\|(到期)\|(流量)\|(官网)\|(http)\n"
+          data = data.rstrip() + "\nexclude_remarks=(?i)(剩余|套餐|到期|流量|官网|http)\n"
 
           with open("ACL4SSR_Online_Full_MultiMode.ini", "w", encoding="utf-8") as f:
               f.write(data)
