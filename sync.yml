@@ -1,0 +1,52 @@
+
+name: Sync ACL4SSR Template
+
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download and update template
+        run: |
+          python3 - <<'PY'
+          import urllib.request
+          import re
+
+          url = "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online.ini"
+
+          req = urllib.request.Request(
+              url, headers={"User-Agent": "GitHub-Actions"}
+          )
+          data = urllib.request.urlopen(req).read().decode("utf-8-sig")
+
+          # 删除已有的同名过滤配置，避免重复
+          data = re.sub(
+              r"(?im)^exclude_remarks=.*(?:\r?\n|$)", "", data
+          )
+
+          # 插入自己的过滤规则
+          data = data.rstrip() + "\nexclude_remarks=(?i)(剩余|套餐|到期)\n"
+
+          with open("ACL4SSR_Online.ini", "w", encoding="utf-8") as f:
+              f.write(data)
+          PY
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ACL4SSR_Online.ini
+          git diff --cached --quiet || (
+            git commit -m "Sync ACL4SSR template"
+            git push
+          )
