@@ -37,7 +37,7 @@ jobs:
           # 插入自己的过滤规则
           data = data.rstrip() + "\nexclude_remarks=(?i)(剩余|套餐|到期|官网|流量|http)\n"
 
-          with open("ACL4SSR_Online.ini", "w", encoding="utf-8") as f:
+          with open("ACL4SSR_Online_Full_MultiMode.ini", "w", encoding="utf-8") as f:
               f.write(data)
           PY
 
@@ -45,7 +45,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ACL4SSR_Online.ini
+          git add ACL4SSR_Online_Full_MultiMode.ini
           git diff --cached --quiet || (
             git commit -m "Sync ACL4SSR template"
             git push
